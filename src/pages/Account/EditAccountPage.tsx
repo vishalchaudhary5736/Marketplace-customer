@@ -1,4 +1,4 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import {
   getS3Url,
@@ -11,13 +11,21 @@ import { SelectField } from "../../components/SelectField";
 import { GENDER } from "../../constants/constant";
 import { COUNTRY_CODES } from "../../constants/countryCode";
 import { Button } from "../../components/Button";
-import { usePreSignedUrlMutation } from "../../services/userApi";
+import {
+  usePreSignedUrlMutation,
+  useUpdateProfileMutation,
+} from "../../services/userApi";
 import toast from "react-hot-toast";
 import { useForm } from "react-hook-form";
 import { updateSchema, type updateProfileFormValues } from "../../schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+import { NAVIGATION_SCREENS } from "../../utils/navigationScreens";
+import { setUserDetail } from "../../app/authSlice";
 
 export function EditProfile() {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const userDetail = useSelector((state: RootState) => state.auth.user);
   const userIdentifier = userNameExtractFirstLetter(
     userDetail?.firstName,
@@ -42,9 +50,23 @@ export function EditProfile() {
     mode: "onTouched", // validates a field when the user leaves it: good UX
   });
 
-  const [preSignedUrl] = usePreSignedUrlMutation();
+  const [preSignedUrl, { isLoading: urlLoading }] = usePreSignedUrlMutation();
+  const [updateProfile, { isLoading: submitting }] = useUpdateProfileMutation();
   const avatarUrl = watch("avatarUrl");
   console.log("avatarUrl=======", avatarUrl);
+
+  const handleFormSubmit = async (value: updateProfileFormValues) => {
+    try {
+      console.log("FormValue = >", value);
+      const { message, ...user } = await updateProfile(value).unwrap();
+      toast.success(message);
+      dispatch(setUserDetail({ user }));
+      navigate(NAVIGATION_SCREENS.PERSONAL_DETAIL);
+    } catch (error: any) {
+      console.error("Error:", error);
+      toast.error(error.data.message);
+    }
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -113,7 +135,11 @@ export function EditProfile() {
             </div>
           </div>
 
-          <form noValidate className="flex flex-col gap-8">
+          <form
+            noValidate
+            onSubmit={handleSubmit(handleFormSubmit)}
+            className="flex flex-col gap-8"
+          >
             <div className="flex items-center gap-4">
               <div className="relative flex h-22 w-22 shrink-0 items-center justify-center rounded-full bg-[#F7E1D5]">
                 {avatarUrl ? (
@@ -130,7 +156,7 @@ export function EditProfile() {
                     onClick={() => fileRef.current?.click()}
                   >
                     <Camera className="w-4 h-4" />
-                    Upload photo
+                    {urlLoading ? "Uploading..." : "Upload photo"}
                   </button>
                   <input
                     className="hidden"
@@ -139,39 +165,50 @@ export function EditProfile() {
                     onChange={handleFileUpload}
                     accept="image/png,image/jpeg,image/jpg"
                   />
-                  <button
-                    type="button"
-                    className="text-brand font-semibold cursor-pointer hover:underline"
-                  >
-                    Remove
-                  </button>
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setValue("avatarUrl", "", { shouldDirty: true })
+                      }
+                      className="text-brand font-semibold cursor-pointer hover:underline"
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
                 <span>JPG or PNG, up to 5 MB. *</span>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-4">
               <TextField
+                id="firstName"
                 label="First Name *"
                 placeholder="Vishal"
-                value={userDetail?.firstName}
+                {...register("firstName")}
+                error={errors.firstName?.message}
               />
               <TextField
+                id="lastName"
                 label="Last Name"
                 placeholder="Chaudhary"
-                value={userDetail?.lastName ?? ""}
+                {...register("lastName")}
+                error={errors.lastName?.message}
               />
               <TextField
+                id="dob"
                 label="Date of birth *"
-                value={userDetail?.dob ? userDetail.dob.slice(0, 10) : ""}
                 type="date"
-                placeholder="DD / MM / YYYY"
-                inputMode="numeric"
-                maxLength={14}
+                max={new Date().toISOString().slice(0, 10)}
+                {...register("dob")}
+                error={errors.dob?.message}
               />
               <SelectField
+                id="gender"
                 label="Gender *"
-                value={userDetail?.gender ?? ""}
                 options={GENDER}
+                {...register("gender")}
+                error={errors.gender?.message}
               />
               <div className="flex flex-col gap-2">
                 <label key="email">Email address</label>
@@ -283,7 +320,7 @@ export function EditProfile() {
             <div className="border-t border-[#F0EEEC]  pt-1.5">
               <div className="flex gap-2.5 mt-4">
                 <Button type="submit" className="max-w-36">
-                  Save changes
+                  {isSubmitting || submitting ? "Saving..." : "Save changes"}
                 </Button>
                 <Button type="button" className="max-w-28" variant="outline">
                   Cancel

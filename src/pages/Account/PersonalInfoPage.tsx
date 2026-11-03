@@ -137,7 +137,7 @@ export function PersonalInfo() {
               <p className="py-2 ">Date of birth</p>
               {userDetail?.dob ? (
                 <p className="py-2 text-[15px] text-[rgb(28,25,23)]">
-                  {userDetail.dob}
+                  {formatDate(userDetail.dob)}
                 </p>
               ) : (
                 <p className="py-2 text-[#8e8a8a]">Not added</p>

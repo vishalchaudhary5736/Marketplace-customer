@@ -18,7 +18,6 @@ export const SelectField = forwardRef<HTMLSelectElement, Props>(
       placeholder = "Select",
       id,
       className = "",
-      value,
       ...props
     },
     ref,
@@ -33,7 +32,6 @@ export const SelectField = forwardRef<HTMLSelectElement, Props>(
         <select
           id={id}
           ref={ref}
-          value={value}
           className={`peer h-12 w-full cursor-pointer appearance-none rounded-lg border bg-white pl-3.5 pr-10
             text-stone-900 shadow-sm outline-none transition-all duration-150
             hover:border-brand/60

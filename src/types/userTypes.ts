@@ -14,3 +14,11 @@ export type PresignedUrlResponse = {
   message: string;
   data: { uploadUrls: { fileId: string; key: string; uploadUrl: string }[] };
 };
+
+export type updateProfilePayload = {
+  firstName: string;
+  lastName?: string;
+  dob: string | null;
+  gender: string;
+  avatarUrl: string | null;
+};

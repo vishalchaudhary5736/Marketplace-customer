@@ -5,6 +5,7 @@ export const NAVIGATION_SCREENS = {
   SIGN_UP: "/signup",
   FORGOT_PASSWORD: "/forgot-password",
   PASSWORD_RESET: "/reset-password",
+  PERSONAL_DETAIL: "/account/personal-info",
 };
 
 export function getNavigationScreen(nextStep: string) {
