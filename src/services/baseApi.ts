@@ -63,6 +63,6 @@ const baseQuery: typeof rawBaseQuery = async (args, api, extraOptions) => {
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["User"],
+  tagTypes: ["User", "PaymentMethod"],
   endpoints: () => ({}),
 });

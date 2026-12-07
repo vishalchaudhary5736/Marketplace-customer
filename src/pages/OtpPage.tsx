@@ -172,8 +172,8 @@ export function OtpPage() {
         </Button>
 
         <ResendTimer
-          pHeader="Wrong address?"
-          bHeader="Sign in with another email"
+          pHeader="Didn't get the code?"
+          bHeader="Resend "
           seconds={resendAvailableInSeconds}
           onResend={handleResend}
           isLoading={isResending}

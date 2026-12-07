@@ -16,6 +16,7 @@ import { SecurityPage } from "./pages/Account/SecurityPage";
 import { WishListPage } from "./pages/Account/WishlistPage";
 import { AddressPage } from "./pages/Account/Addresses";
 import { EditProfile } from "./pages/Account/EditAccountPage";
+import { PaymentMethod } from "./pages/Account/Payments/PaymentMethod";
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="overview" element={<AccountOverviewPage />} />
             <Route path="personal-info" element={<PersonalInfo />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="cards" element={<PaymentMethod />} />
             <Route path="security" element={<SecurityPage />} />
             <Route path="wishlist" element={<WishListPage />} />
             <Route path="addresses" element={<AddressPage />} />

@@ -30,6 +30,7 @@ export type User = {
   twoFactorEnabled: boolean | null;
   twoFactorSecret: boolean | null;
   twoFactorSetupCompleted: boolean | null;
+  stripeCustomerId?: string | null;
 };
 
 export type ApiResponse<T> = {

@@ -6,6 +6,7 @@ import {
   Heart,
   Shield,
   LogOut,
+  CreditCardPlus,
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,11 +15,13 @@ import { baseApi } from "../services/baseApi";
 import { removeCredentials } from "../app/authSlice";
 import toast from "react-hot-toast";
 import type { RootState } from "../app/store";
+import { getS3Url } from "../utils/commonFunctions";
 
 const sidebarLinks = [
   { label: "Account overview", path: "/account/overview", icon: Home },
   { label: "Personal information", path: "/account/personal-info", icon: User },
   { label: "Addresses", path: "/account/addresses", icon: MapPin },
+  { label: "Payment Methods", path: "/account/cards", icon: CreditCardPlus },
   { label: "Orders", path: "/account/orders", icon: Package },
   { label: "Wishlist", path: "/account/wishlist", icon: Heart },
   { label: "Security", path: "/account/security", icon: Shield },
@@ -42,12 +45,16 @@ export function AccountLayout() {
     }
   };
   return (
-    <div className="flex items-start gap-8">
+    <div className="flex items-start gap-8 md:flex-col lg:flex-row">
       {/* Left sidebar */}
-      <aside className="w-64 shrink-0 rounded-xl border border-[#E7E5E4] bg-white p-4">
+      <aside className="w-64 shrink-0 rounded-xl border border-[#E7E5E4] bg-white p-4 md:w-full lg:w-64">
         <div className="flex items-center gap-3 border-b border-[#E7E5E4] pb-5">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#F7E1D5]">
-            <User className="h-8 w-8 text-[rgb(180,68,27)]" />
+            {userDetail?.avatarUrl ? (
+              <img src={getS3Url(userDetail?.avatarUrl)} />
+            ) : (
+              <User className="h-8 w-8 text-[rgb(180,68,27)]" />
+            )}
           </div>
 
           <div className="min-w-0">
@@ -62,7 +69,7 @@ export function AccountLayout() {
           </div>
         </div>
 
-        <nav className="mt-4 flex flex-col gap-1">
+        <nav className="mt-4 flex flex-col gap-1 md:flex-row lg:flex-col">
           {sidebarLinks.map(({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
@@ -92,7 +99,7 @@ export function AccountLayout() {
       </aside>
 
       {/* Right-side content changes with the route */}
-      <section className="min-w-0 flex-1">
+      <section className="flex-1 md:w-full lg:min-w-0">
         <Outlet />
       </section>
     </div>

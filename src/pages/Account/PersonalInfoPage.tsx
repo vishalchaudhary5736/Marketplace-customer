@@ -7,13 +7,34 @@ import {
   userNameExtractFirstLetter,
 } from "../../utils/commonFunctions";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Modal } from "../../components/Model";
+import { StepOne } from "./changeEmail/StepOne";
+import { StepSecond } from "./changeEmail/StepSecond";
 
 export function PersonalInfo() {
   const userDetail = useSelector((state: RootState) => state.auth.user);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEmailModel, setIsEmailModel] = useState(false);
+  const [isMobileModel, setIsMobileModel] = useState(false);
   const userIdentifier = userNameExtractFirstLetter(
     userDetail?.firstName,
     userDetail?.lastName,
   );
+  const [title, setTitle] = useState("");
+
+  const [step, setStep] = useState(1);
+  const [newEmail, setNewEmail] = useState("");
+  const [otp, setOtp] = useState("");
+
+  const closeEmailModel = () => {
+    setIsModalOpen(false);
+    setIsEmailModel(false);
+    setIsMobileModel(false);
+    setStep(1);
+    setNewEmail("");
+    setOtp("");
+  };
 
   const avatar = getS3Url(userDetail?.avatarUrl);
   return (
@@ -90,10 +111,21 @@ export function PersonalInfo() {
                       Verified
                     </p>
                   ) : (
-                    <p>Not verified</p>
+                    <button className="self-center cursor-pointer py-0.5 px-2 text-[12px] text-[#92400E] bg-[#FEF3C7] hover:bg-[#f5e5a2] rounded-full">
+                      Verify now
+                    </button>
                   )}
                 </div>
-                <button className="text-[14px] underline text-brand">
+                <button
+                  className="text-[14px] underline text-brand cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setIsModalOpen(true);
+                    setIsEmailModel(true);
+                    setStep(1);
+                    setTitle("Change email address");
+                  }}
+                >
                   Change
                 </button>
               </div>
@@ -115,9 +147,9 @@ export function PersonalInfo() {
                         Verified
                       </span>
                     ) : (
-                      <span className="self-center py-0.5 px-2 text-[12px] text-[#92400E] bg-[#FEF3C7] rounded-full">
-                        Not verified
-                      </span>
+                      <button className="self-center cursor-pointer py-0.5 px-2 text-[12px] text-[#92400E] bg-[#FEF3C7] hover:bg-[#f5e5a2] rounded-full">
+                        Verify now
+                      </button>
                     ))}
                 </div>
                 {!userDetail?.countryCode ? (
@@ -126,8 +158,15 @@ export function PersonalInfo() {
                   </button>
                 ) : (
                   !userDetail.isMobileVerified && (
-                    <button className="text-[14px] underline text-brand">
-                      Verify now
+                    <button
+                      onClick={() => {
+                        setIsModalOpen(true);
+                        setIsMobileModel(true);
+                        setTitle("Change mobile number");
+                      }}
+                      className="text-[14px] underline text-brand cursor-pointer"
+                    >
+                      Change
                     </button>
                   )
                 )}
@@ -162,6 +201,17 @@ export function PersonalInfo() {
           </div>
         </div>
       </div>
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={title}
+      >
+        {isEmailModel && step === 1 && <StepOne />}
+        {isEmailModel && step === 2 && <StepSecond />}
+
+        {isMobileModel && step === 1 && <StepOne />}
+        {isMobileModel && step === 2 && <StepSecond />}
+      </Modal>
     </>
   );
 }
