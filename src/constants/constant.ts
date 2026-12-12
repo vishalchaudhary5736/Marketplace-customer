@@ -1,4 +1,5 @@
 import type {
+  ADDRESS_TYPES,
   GENDER_TYPE,
   OrderStatusTypes,
   orderTypes,
@@ -128,5 +129,20 @@ export const GENDER: GENDER_TYPE[] = [
   {
     label: "Female",
     value: "Female",
+  },
+];
+
+export const ADDRESS_TYPE: ADDRESS_TYPES[] = [
+  {
+    label: "Home",
+    value: "HOME",
+  },
+  {
+    label: "Work",
+    value: "WORK",
+  },
+  {
+    label: "Other",
+    value: "OTHER",
   },
 ];

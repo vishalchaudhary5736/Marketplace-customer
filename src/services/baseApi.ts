@@ -16,6 +16,7 @@ const publicEndpoints = [
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_URL,
+  credentials: "include",
   prepareHeaders: (headers, { getState, endpoint }) => {
     const accessToken = (getState() as RootState).auth.accessToken;
 
@@ -63,6 +64,6 @@ const baseQuery: typeof rawBaseQuery = async (args, api, extraOptions) => {
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["User", "PaymentMethod"],
+  tagTypes: ["User", "PaymentMethod", "Address", "EmailChange"],
   endpoints: () => ({}),
 });

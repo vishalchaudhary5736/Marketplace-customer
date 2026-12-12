@@ -32,3 +32,16 @@ export function getS3Url(key?: string | null) {
   const base = import.meta.env.VITE_S3_BASE_URL;
   return `${base}${key}`;
 }
+
+export function formatRemainingTTL(expiresAt: number): string {
+  const totalSeconds = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  if (minutes === 0) {
+    return `${seconds} seconds`;
+  }
+
+  return `${minutes} minutes ${seconds} seconds`;
+}

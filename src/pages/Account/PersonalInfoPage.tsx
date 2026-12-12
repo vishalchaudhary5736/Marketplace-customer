@@ -3,38 +3,83 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import {
   formatDate,
+  formatRemainingTTL,
   getS3Url,
   userNameExtractFirstLetter,
 } from "../../utils/commonFunctions";
 import { Link } from "react-router-dom";
-import { useState } from "react";
-import { Modal } from "../../components/Model";
-import { StepOne } from "./changeEmail/StepOne";
-import { StepSecond } from "./changeEmail/StepSecond";
-
+import { useState, type ReactNode } from "react";
+import { Modal } from "../../components/Modal";
+import type { MODAL_STEPS } from "../../types/constantsType";
+import { EmailStep1 } from "./changeEmail/StepOne";
+import { EmailStep2 } from "./changeEmail/StepSecond";
+import { useLazyEmailChangeStatusQuery } from "../../services/userApi";
 export function PersonalInfo() {
   const userDetail = useSelector((state: RootState) => state.auth.user);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEmailModel, setIsEmailModel] = useState(false);
-  const [isMobileModel, setIsMobileModel] = useState(false);
+  const [title, setTitle] = useState<string>("");
+  const [subTitle, setSubTitle] = useState<ReactNode>("");
+  const [newEmail, setNewEmail] = useState<string>("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [steps, setSteps] = useState<MODAL_STEPS>({
+    currentStep: 0,
+    lastStep: 0,
+    nextStep: 0,
+  });
+
   const userIdentifier = userNameExtractFirstLetter(
     userDetail?.firstName,
     userDetail?.lastName,
   );
-  const [title, setTitle] = useState("");
 
-  const [step, setStep] = useState(1);
-  const [newEmail, setNewEmail] = useState("");
-  const [otp, setOtp] = useState("");
+  const [
+    emailChangeStatus,
+    // { isLoading: isEmailChangeStatusLoading, isFetching, data, error },
+  ] = useLazyEmailChangeStatusQuery();
 
-  const closeEmailModel = () => {
-    setIsModalOpen(false);
-    setIsEmailModel(false);
-    setIsMobileModel(false);
-    setStep(1);
-    setNewEmail("");
-    setOtp("");
-  };
+  async function handleChangeEmail() {
+    try {
+      const response = await emailChangeStatus().unwrap();
+      console.log("Response=>", response);
+      if (response.data.pending) {
+        setNewEmail(response.data.newEmail ?? "");
+        setTitle("Check your new inbox");
+        setSubTitle(
+          <>
+            Enter the 6-digit code we sent to{" "}
+            <span className="font-bold">{response?.data?.newEmail}</span>. It
+            expires in{" "}
+            {response?.data?.expiresIn
+              ? formatRemainingTTL(response?.data?.expiresIn)
+              : response?.data?.expiresIn}{" "}
+            {response?.data?.durationType}.
+          </>,
+        );
+        setSteps({ currentStep: 2, lastStep: 2, nextStep: 0 });
+      } else {
+        setTitle("Change email address");
+        setSubTitle(
+          "We'll send a code to your new email. Your current email keeps working until it's verified.",
+        );
+        setSteps({ currentStep: 1, lastStep: 2, nextStep: 2 });
+      }
+
+      setModalOpen(true);
+    } catch (error) {}
+  }
+
+  async function handleModalSteps(
+    value: MODAL_STEPS,
+    title: string,
+    subTitle: ReactNode,
+  ) {
+    setSteps(value);
+    setTitle(title);
+    setSubTitle(subTitle);
+  }
+
+  async function handleCloseModal() {
+    setModalOpen(false);
+  }
 
   const avatar = getS3Url(userDetail?.avatarUrl);
   return (
@@ -119,12 +164,7 @@ export function PersonalInfo() {
                 <button
                   className="text-[14px] underline text-brand cursor-pointer"
                   type="button"
-                  onClick={() => {
-                    setIsModalOpen(true);
-                    setIsEmailModel(true);
-                    setStep(1);
-                    setTitle("Change email address");
-                  }}
+                  onClick={() => handleChangeEmail()}
                 >
                   Change
                 </button>
@@ -158,14 +198,7 @@ export function PersonalInfo() {
                   </button>
                 ) : (
                   !userDetail.isMobileVerified && (
-                    <button
-                      onClick={() => {
-                        setIsModalOpen(true);
-                        setIsMobileModel(true);
-                        setTitle("Change mobile number");
-                      }}
-                      className="text-[14px] underline text-brand cursor-pointer"
-                    >
+                    <button className="text-[14px] underline text-brand cursor-pointer">
                       Change
                     </button>
                   )
@@ -202,15 +235,23 @@ export function PersonalInfo() {
         </div>
       </div>
       <Modal
-        open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
         title={title}
+        subTitle={subTitle}
+        isItStepForm={true}
+        steps={steps}
       >
-        {isEmailModel && step === 1 && <StepOne />}
-        {isEmailModel && step === 2 && <StepSecond />}
-
-        {isMobileModel && step === 1 && <StepOne />}
-        {isMobileModel && step === 2 && <StepSecond />}
+        {steps.currentStep === 1 && (
+          <EmailStep1 handleModalSteps={handleModalSteps} />
+        )}
+        {steps.currentStep === 2 && (
+          <EmailStep2
+            newEmail={newEmail}
+            handleModalSteps={handleModalSteps}
+            handleCloseModal={handleCloseModal}
+          />
+        )}
       </Modal>
     </>
   );

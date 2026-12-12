@@ -2,7 +2,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthLayout } from "../layouts/AuthLayout";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
-import { COUNTRY_CODES } from "../constants/countryCode";
 import { useForm } from "react-hook-form";
 import { signupSchema, type SignupFormValues } from "../schemas/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +11,7 @@ import { getNavigationScreen } from "../utils/navigationScreens";
 import { getPasswordStrength } from "../utils/commonFunctions";
 import type { ApiFailedResponse } from "../types/auth";
 import { useState } from "react";
+import { COUNTRY_CODES } from "../constants/countryCodes";
 export function SignupPage() {
   const {
     register,

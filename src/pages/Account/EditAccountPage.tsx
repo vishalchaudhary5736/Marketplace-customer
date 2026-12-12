@@ -9,7 +9,6 @@ import { useRef, useState } from "react";
 import { TextField } from "../../components/TextField";
 import { SelectField } from "../../components/SelectField";
 import { GENDER } from "../../constants/constant";
-import { COUNTRY_CODES } from "../../constants/countryCode";
 import { Button } from "../../components/Button";
 import {
   usePreSignedUrlMutation,
@@ -22,6 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import { NAVIGATION_SCREENS } from "../../utils/navigationScreens";
 import { setUserDetail } from "../../app/authSlice";
+import { COUNTRY_CODES } from "../../constants/countryCodes";
 
 export function EditProfile() {
   const navigate = useNavigate();
@@ -259,11 +259,20 @@ export function EditProfile() {
                       onChange={(e) => setCountryCode(e.target.value)}
                       className="h-full cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-[15px] font-medium text-stone-900 outline-none"
                     >
-                      {COUNTRY_CODES.map((c) => (
-                        <option key={c.code} value={c.code}>
-                          {c.label}
-                        </option>
-                      ))}
+                      {COUNTRY_CODES.map(
+                        (c: {
+                          id: number;
+                          code: string;
+                          label: string;
+                          countryName: string;
+                          flag: string;
+                          countryCode: string;
+                        }) => (
+                          <option key={c.id} value={c.code}>
+                            {c.label}
+                          </option>
+                        ),
+                      )}
                     </select>
                     <ChevronDown
                       size={16}
@@ -281,7 +290,7 @@ export function EditProfile() {
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel-national"
-                      maxLength={10}
+                      maxLength={14}
                       value={mobile}
                       onChange={(e) =>
                         setMobile(e.target.value.replace(/\D/g, ""))

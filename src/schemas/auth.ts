@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email").min(1, "Email is required"),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
   password: z.string().min(1, "Password is required"),
   remember: z.boolean(),
 });
@@ -18,7 +18,7 @@ export const signupSchema = z.object({
     .regex(/^\d+$/, "Digit only")
     .min(4, "Enter a valid mobile number")
     .max(15, "Enter a valid mobile number"),
-  email: z.email("Enter a valid email").min(10, "Email is required"),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -30,7 +30,7 @@ export const signupSchema = z.object({
 export type SignupFormValues = z.infer<typeof signupSchema>;
 
 export const emailSchema = z.object({
-  email: z.email("Enter a valid email").min(10, "Email is required"),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
 });
 
 export type EmailFormValues = z.infer<typeof emailSchema>;
