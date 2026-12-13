@@ -41,6 +41,7 @@ export function EmailStep2({
       };
       const response = await verifyChanges(data).unwrap();
       toast.success(response.message);
+
       handleCloseModal();
     } catch (error) {
       console.error("Error:", error);
@@ -67,7 +68,7 @@ export function EmailStep2({
           type="button"
           onClick={() => onSubmit()}
         >
-          Verify and update email
+          {isLoading ? "Verifying..." : "Verify and update email"}
         </Button>
 
         <p className=" text-[rgb(87,83,78)]">

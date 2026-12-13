@@ -55,14 +55,18 @@ export type AddressesResponse = {
   data: addAddressPayload[];
 };
 
+export type changesStatus = {
+  pending: boolean;
+  expiresIn?: number;
+  durationType?: string;
+} & (
+  | { newEmail?: string; mobileNumber: string; countryCode: string }
+  | { newEmail: string; mobileNumber?: string; countryCode?: string }
+);
+
 export type EmailChangeStatusResponse = {
   success: boolean;
-  data: {
-    pending: boolean;
-    newEmail?: string;
-    expiresIn?: number;
-    durationType?: string;
-  };
+  data: changesStatus;
 };
 
 export type EmailChangePayload = {
@@ -71,12 +75,22 @@ export type EmailChangePayload = {
   password: string;
 };
 
+export type MobileChangePayload = {
+  mobileNumber: string;
+  countryCode: string;
+};
+
 export const OTP_TYPE = {
   MOBILE: "MOBILE",
   EMAIL: "EMAIL",
 } as const;
 
+export const OTP_PURPOSE = {
+  VERIFICATION: "VERIFICATION",
+} as const;
+
 export type OTP_TYPE_VALUE = (typeof OTP_TYPE)[keyof typeof OTP_TYPE];
+export type OTP_PURPOSE_VALUE = (typeof OTP_PURPOSE)[keyof typeof OTP_PURPOSE];
 
 export type VerifyChangeResponse = {
   success: boolean;
@@ -84,9 +98,14 @@ export type VerifyChangeResponse = {
 };
 
 export type VerifyChangePayload = {
-  email: string;
-  mobileNumber?: string;
-  countryCode?: string;
   otpType: OTP_TYPE_VALUE;
   otp: string;
+} & (
+  | { email?: string; mobileNumber: string; countryCode: string }
+  | { email: string; mobileNumber?: string; countryCode?: string }
+);
+
+export type SendOtp = {
+  otpType: OTP_TYPE_VALUE;
+  purpose: OTP_PURPOSE_VALUE;
 };

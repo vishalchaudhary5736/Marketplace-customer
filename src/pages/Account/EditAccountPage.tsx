@@ -18,7 +18,7 @@ import toast from "react-hot-toast";
 import { useForm } from "react-hook-form";
 import { updateSchema, type updateProfileFormValues } from "../../schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { NAVIGATION_SCREENS } from "../../utils/navigationScreens";
 import { setUserDetail } from "../../app/authSlice";
 import { COUNTRY_CODES } from "../../constants/countryCodes";
@@ -213,10 +213,11 @@ export function EditProfile() {
               <div className="flex flex-col gap-2">
                 <label key="email">Email address</label>
                 <div className="flex gap-2 items-center justify-between h-12 rounded-lg border border-line bg-white px-3.5 outline-none focus:ring-2 focus:ring-brand/40">
-                  <div className="flex flex-1 min-w-0 items-center gap-2">
+                  <div className="flex flex-1 min-w-0 items-center justify-between gap-2">
                     <input
                       className=" bg-transparent outline-none"
                       type="text"
+                      readOnly
                       id="email"
                       value={userDetail?.email}
                       placeholder="vishalchaudhary@gmail.com"
@@ -226,20 +227,17 @@ export function EditProfile() {
                         Verified
                       </p>
                     ) : (
-                      <button
-                        type="button"
-                        className="shrink-0 cursor-pointer rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700"
-                      >
+                      <span className="shrink-0 cursor-pointer rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700">
                         Not verified
-                      </button>
+                      </span>
                     )}
                   </div>
-                  <button
+                  {/* <button
                     type="button"
                     className="text-[14px] hover:underline text-brand cursor-pointer"
                   >
                     Change
-                  </button>
+                  </button> */}
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
@@ -256,6 +254,7 @@ export function EditProfile() {
                       aria-label="Country code"
                       autoComplete="tel-country-code"
                       value={countryCode}
+                      disabled
                       onChange={(e) => setCountryCode(e.target.value)}
                       className="h-full cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-[15px] font-medium text-stone-900 outline-none"
                     >
@@ -292,6 +291,7 @@ export function EditProfile() {
                       autoComplete="tel-national"
                       maxLength={14}
                       value={mobile}
+                      readOnly
                       onChange={(e) =>
                         setMobile(e.target.value.replace(/\D/g, ""))
                       }
@@ -303,21 +303,18 @@ export function EditProfile() {
                         ✓ Verified
                       </span>
                     ) : (
-                      <button
-                        type="button"
-                        className="shrink-0 cursor-pointer rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700"
-                      >
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700">
                         Not verified
-                      </button>
+                      </span>
                     )}
                   </div>
 
-                  <button
+                  {/* <button
                     type="button"
                     className="shrink-0 px-3.5 text-[14px]  text-brand hover:underline cursor-pointer"
                   >
                     Change
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>
@@ -332,7 +329,7 @@ export function EditProfile() {
                   {isSubmitting || submitting ? "Saving..." : "Save changes"}
                 </Button>
                 <Button type="button" className="max-w-28" variant="outline">
-                  Cancel
+                  <Link to="/account/personal-info">Cancel</Link>
                 </Button>
               </div>
             </div>

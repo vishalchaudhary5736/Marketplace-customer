@@ -86,5 +86,10 @@ export type handleModalStepsType = {
     value: MODAL_STEPS,
     title: string,
     subTitle: ReactNode,
+    newEmail?: string,
+    newMobile?: {
+      mobileNumber: string;
+      countryCode: string;
+    },
   ) => void;
 };

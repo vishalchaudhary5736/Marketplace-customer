@@ -43,6 +43,7 @@ export function EmailStep1({ handleModalSteps }: handleModalStepsType) {
         },
         title,
         subTitle,
+        value.newEmail,
       );
       // const response = await
     } catch (error: any) {

@@ -49,7 +49,7 @@ export const SelectField = forwardRef<HTMLSelectElement, Props>(
             <option
               key={item.value}
               value={item.value}
-              className="text-stone-900"
+              className="text-stone-900 "
             >
               {item.label}
             </option>

@@ -1,3 +1,4 @@
+import { setUserDetail } from "../app/authSlice";
 import type { AddAddressFormValues } from "../schemas/address.schema";
 import type { ApiResponse, User } from "../types/auth";
 import type {
@@ -6,8 +7,10 @@ import type {
   AddressesResponse,
   EmailChangePayload,
   EmailChangeStatusResponse,
+  MobileChangePayload,
   PresignedUrlPayload,
   PresignedUrlResponse,
+  SendOtp,
   updateProfilePayload,
   VerifyChangePayload,
   VerifyChangeResponse,
@@ -17,10 +20,19 @@ import { baseApi } from "./baseApi";
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     me: builder.query<User, void>({
-      query: () => "/auth/me",
+      query: () => "/users/me",
       transformResponse: (res: ApiResponse<{ userDetail: User }>) =>
         res.data.userDetail,
       providesTags: ["User"],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+
+          dispatch(setUserDetail({ user: data }));
+        } catch (error) {
+          console.error("Failed to fetch user details", error);
+        }
+      },
     }),
     preSignedUrl: builder.mutation<PresignedUrlResponse, PresignedUrlPayload>({
       query: (body) => ({
@@ -90,11 +102,15 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Address"],
     }),
-    emailChangeStatus: builder.query<EmailChangeStatusResponse, void>({
-      query: () => {
+    emailChangeStatus: builder.query<
+      EmailChangeStatusResponse,
+      { changesType: "MOBILE" | "EMAIL" } | void
+    >({
+      query: (param) => {
         return {
           method: "GET",
-          url: "/users/email-change/status",
+          url: "/users/change-status",
+          params: param ?? {},
         };
       },
       providesTags: ["EmailChange"],
@@ -112,6 +128,19 @@ export const userApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["EmailChange"],
     }),
+    mobileChange: builder.mutation<
+      { success: boolean; message: string },
+      MobileChangePayload
+    >({
+      query: (body) => {
+        return {
+          method: "PATCH",
+          url: "/users/mobile-change",
+          body,
+        };
+      },
+      // invalidatesTags: ["EmailChange"],
+    }),
     verifyChanges: builder.mutation<VerifyChangeResponse, VerifyChangePayload>({
       query: (body) => {
         return {
@@ -121,6 +150,22 @@ export const userApi = baseApi.injectEndpoints({
         };
       },
       invalidatesTags: ["User"],
+    }),
+    sendOtp: builder.mutation<
+      {
+        success: boolean;
+        message: string;
+        data?: { duration: number; durationType: "minute" | "second" };
+      },
+      SendOtp
+    >({
+      query: (body) => {
+        return {
+          method: "POST",
+          url: "/users/send-otp",
+          body,
+        };
+      },
     }),
   }),
 });
@@ -137,5 +182,7 @@ export const {
   useEmailChangeStatusQuery,
   useLazyEmailChangeStatusQuery,
   useEmailChangeMutation,
+  useMobileChangeMutation,
   useVerifyChangesMutation,
+  useSendOtpMutation,
 } = userApi;
